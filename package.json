@@ -1,0 +1,32 @@
+{
+  "name": "shree-anand-bharti-samaj-website",
+  "version": "0.6.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run build:mallakhamb && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "build:mallakhamb": "node scripts/build-mallakhamb.mjs",
+    "dev:mallakhamb-api": "cd mallakhamb/server && npm run dev",
+    "dev:mallakhamb-client": "cd mallakhamb/client && npm run dev",
+    "predev": "node scripts/build-mallakhamb.mjs --if-missing"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "postcss": "^8.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0"
+  }
+}
