@@ -12,10 +12,13 @@ types.setTypeParser(20, (v) => parseInt(v, 10));
 
 const SCHEMA = process.env.DB_SCHEMA || 'mallakhamb';
 
+// Serverless (Vercel) runs many small instances, so each keeps only a few connections.
+const POOL_MAX = Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 2 : 10);
+
 function buildConfig() {
   const ssl = process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false };
   if (process.env.DATABASE_URL) {
-    return { connectionString: process.env.DATABASE_URL, ssl, max: 10 };
+    return { connectionString: process.env.DATABASE_URL, ssl, max: POOL_MAX, idleTimeoutMillis: 10000 };
   }
   return {
     host: process.env.DB_HOST || 'localhost',
@@ -24,7 +27,8 @@ function buildConfig() {
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'postgres',
     ssl,
-    max: 10,
+    max: POOL_MAX,
+    idleTimeoutMillis: 10000,
   };
 }
 

@@ -79,7 +79,8 @@ router.get('/competitions/:id', [
   }
 });
 
-// Register a team: { team_name, players: [{ name, name_marathi, gender, date_of_birth }] }
+// Register a team: { team_name, players: [{ name, name_marathi, gender, date_of_birth?, age_group_id? }] }
+// Date of birth is optional: without one, the player's chosen age group is used.
 router.post('/competitions/:id/register', [
   param('id').isInt().withMessage('Valid competition ID is required'),
   validate
@@ -97,7 +98,7 @@ router.post('/competitions/:id/register', [
     }
 
     const result = await withTransaction(pool, (conn) =>
-      registerTeam(conn, Number(req.params.id), req.body)
+      registerTeam(conn, Number(req.params.id), req.body, null, { allowManualGroup: true })
     );
 
     await logActivity(null, 'TEAM_REGISTERED_PUBLIC', 'competition_registrations',

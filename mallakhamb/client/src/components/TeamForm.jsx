@@ -122,7 +122,7 @@ const TeamForm = ({
     let error = null
     if (!p.name.trim()) error = 'Enter the player\'s name'
     else if (!p.gender) error = 'Choose Boy or Girl'
-    else if (manual) { if (!group) error = 'Enter the date of birth or choose an age group' }
+    else if (manual) { if (!group) error = 'Choose the age group (or enter the date of birth)' }
     else if (!p.date_of_birth) error = 'Enter the date of birth'
     else if (age === null) error = 'Enter a valid date of birth'
     else if (p.date_of_birth > todayYMD()) error = 'Date of birth is in the future'
@@ -249,7 +249,7 @@ const TeamForm = ({
                         className="input mt-2"
                         aria-label={`Player ${index + 1} age group`}
                       >
-                        <option value="">No date of birth — choose age group</option>
+                        <option value="">Age group (if no DOB)</option>
                         {ageGroups
                           .filter((g) => !row.gender || (g.gender || 'mixed') === 'mixed' || g.gender === row.gender)
                           .map((g) => <option key={g.id} value={g.id}>{g.group_name}</option>)}

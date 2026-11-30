@@ -75,14 +75,17 @@ const RegisterTeam = () => {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {registered.players.map((p) => (
-                  <tr key={p.name + p.date_of_birth}>
+                {registered.players.map((p, i) => (
+                  <tr key={`${i}-${p.name}`}>
                     <td className="px-3 py-2 font-medium">
                       {p.name} <span className="text-gray-400 font-normal">({playerGenderLabel(p.gender)})</span>
                       {p.name_marathi && <span className="block text-xs font-normal text-gray-500" lang="mr">{p.name_marathi}</span>}
                     </td>
-                    <td className="px-3 py-2">{formatDate(p.date_of_birth)}</td>
-                    <td className="px-3 py-2">{p.age_group} <span className="text-gray-400">({p.age})</span></td>
+                    <td className="px-3 py-2">{p.date_of_birth ? formatDate(p.date_of_birth) : '—'}</td>
+                    <td className="px-3 py-2">
+                      {p.age_group}
+                      {p.age !== null && p.age !== undefined && <span className="text-gray-400"> ({p.age})</span>}
+                    </td>
                     <td className="px-3 py-2">
                       <div className="flex flex-wrap gap-1">
                         {p.apparatus.map((a) => (
@@ -134,8 +137,8 @@ const RegisterTeam = () => {
       <div className="card">
         <h2 className="text-lg font-semibold mb-1">Register your team</h2>
         <p className="text-sm text-gray-500 mb-6">
-          Enter your team name, then add each player as a boy or girl with their date of birth. Their age group
-          is worked out automatically.
+          Enter your team name, then add each player as a boy or girl and choose their age group. The date of
+          birth is optional: if you enter it, the age group is worked out automatically.
         </p>
         <TeamForm
           key={formKey}
@@ -144,6 +147,7 @@ const RegisterTeam = () => {
           maxPlayers={competition.max_players_per_team}
           onSubmit={(payload) => registerMutation.mutate(payload)}
           submitting={registerMutation.isPending}
+          allowManualGroup
         />
       </div>
     </div>

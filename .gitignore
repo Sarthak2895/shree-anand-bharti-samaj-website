@@ -15,3 +15,5 @@ mallakhamb/**/node_modules
 mallakhamb/client/dist
 mallakhamb/server/.env
 mallakhamb/server/uploads
+.vercel
+.env*
