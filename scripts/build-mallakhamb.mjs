@@ -16,7 +16,7 @@ if (process.argv.includes("--if-missing") && existsSync(resolve(out, "index.html
 const run = (cmd) => execSync(cmd, { cwd: client, stdio: "inherit" });
 
 console.log("Building Mallakhamb client...");
-if (!existsSync(resolve(client, "node_modules"))) run("npm install --no-audit --no-fund");
+if (!existsSync(resolve(client, "node_modules"))) run("npm install --include=dev --no-audit --no-fund");
 run("npm run build");
 rmSync(out, { recursive: true, force: true });
 cpSync(resolve(client, "dist"), out, { recursive: true });
