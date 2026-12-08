@@ -331,7 +331,7 @@ router.get('/competitions/:id/scoring-board', idParam(), async (req, res) => {
        JOIN teams t ON ss.team_id = t.id
        LEFT JOIN score_sheet_entries sse ON sse.score_sheet_id = ss.id
        WHERE ss.competition_id = ? AND ss.set_type = 'compulsory'
-       GROUP BY ss.id
+       GROUP BY ss.id, t.team_name
        ORDER BY t.team_name`,
       [req.params.id]
     );
@@ -383,7 +383,7 @@ router.get('/competitions/:id/final-round', idParam(), async (req, res) => {
        FROM score_sheets ss
        LEFT JOIN score_sheet_entries sse ON sse.score_sheet_id = ss.id
        WHERE ss.competition_id = ? AND ss.set_type = 'final'
-       GROUP BY ss.id, t.id`,
+       GROUP BY ss.id`,
       [c.id]
     );
 

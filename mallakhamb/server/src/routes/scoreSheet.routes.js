@@ -22,7 +22,7 @@ const FORM_TEXT_KEYS = [
   'team_name', 'age_label', 'date', 'event_no',
   'judge_head', 'judge1', 'judge2', 'judge3', 'judge4', 'scorer', 'timekeeper', 'director'
 ];
-const FORM_CHOICES = { gender: ['male', 'female', ''], apparatus: ['pole', 'hanging', 'rope', ''] };
+const FORM_CHOICES = { gender: ['male', 'female', ''], apparatus: ['pole', 'hanging', 'rope', 'pyramid', ''] };
 const MAX_FORM_TEXT = 150;
 const MAX_NAME = 100;
 

@@ -16,7 +16,8 @@ const { JUDGE_FIELDS, calculateTeamPoints } = require('./scoreSheet');
 const APPARATUS = [
   { value: 'pole', label: 'Pole Mallakhamb' },
   { value: 'rope', label: 'Rope Mallakhamb' },
-  { value: 'hanging', label: 'Hanging Mallakhamb' }
+  { value: 'hanging', label: 'Hanging Mallakhamb' },
+  { value: 'pyramid', label: 'Pyramids' }
 ];
 const APPARATUS_VALUES = APPARATUS.map((a) => a.value);
 
@@ -311,7 +312,7 @@ const rebuildEntries = async (conn, competitionId) => {
   const groups = await loadAgeGroups(conn, competitionId);
 
   const [players] = await conn.execute(
-    `SELECT p.id, p.first_name, p.last_name, p.date_of_birth, p.gender, p.age_group_id,
+    `SELECT p.id, p.first_name, p.last_name, p.date_of_birth, p.gender, p.age_group_id, p.in_pyramid,
             cr.id AS registration_id
      FROM competition_registrations cr
      JOIN players p ON p.team_id = cr.team_id AND p.is_active = TRUE
@@ -340,6 +341,8 @@ const rebuildEntries = async (conn, competitionId) => {
       continue;
     }
     for (const c of group.categories) {
+      // Pyramids: only the players ticked as taking part
+      if (c.category === 'pyramid' && !p.in_pyramid) continue;
       desired.set(`${p.id}:${c.id}`, { player: p, categoryId: c.id });
     }
   }
@@ -566,7 +569,8 @@ const checkTeamPayload = async (conn, competition, payload, { excludeRegistratio
       }
       return {
         id: p.id ? Number(p.id) : null, name, ...parts, name_marathi: nameMarathi,
-        gender, date_of_birth: null, age: null, age_group: chosen
+        gender, date_of_birth: null, age: null, age_group: chosen,
+        in_pyramid: Boolean(p.in_pyramid) && chosen.apparatus.includes('pyramid')
       };
     }
 
@@ -583,7 +587,8 @@ const checkTeamPayload = async (conn, competition, payload, { excludeRegistratio
 
     return {
       id: p.id ? Number(p.id) : null, name, ...parts, name_marathi: nameMarathi,
-      gender, date_of_birth: dob, age, age_group: group
+      gender, date_of_birth: dob, age, age_group: group,
+      in_pyramid: Boolean(p.in_pyramid) && group.apparatus.includes('pyramid')
     };
   });
 
@@ -593,10 +598,11 @@ const checkTeamPayload = async (conn, competition, payload, { excludeRegistratio
 const insertPlayer = (conn, teamId, p) =>
   conn.execute(
     `INSERT INTO players
-       (team_id, first_name, last_name, name_marathi, gender, date_of_birth, age_group_id, registration_number)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       (team_id, first_name, last_name, name_marathi, gender, date_of_birth, age_group_id, in_pyramid,
+        registration_number)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [teamId, p.first_name, p.last_name, p.name_marathi, p.gender, p.date_of_birth, p.age_group.id,
-      `PL-${uuidv4().slice(0, 8).toUpperCase()}`]
+      p.in_pyramid, `PL-${uuidv4().slice(0, 8).toUpperCase()}`]
   );
 
 /** Register a new team with its players. Must run inside a transaction. */
@@ -641,7 +647,8 @@ const registerTeam = async (conn, competitionId, payload, userId = null, { allow
     team_code: teamCode,
     players: players.map((p) => ({
       name: p.name, name_marathi: p.name_marathi, gender: p.gender, date_of_birth: p.date_of_birth, age: p.age,
-      age_group: p.age_group.group_name, apparatus: p.age_group.apparatus
+      age_group: p.age_group.group_name, in_pyramid: p.in_pyramid,
+      apparatus: p.age_group.apparatus.filter((a) => a !== 'pyramid' || p.in_pyramid)
     }))
   };
 };
@@ -699,8 +706,8 @@ const updateTeam = async (conn, registrationId, payload, { allowManualGroup = tr
     if (p.id) {
       await conn.execute(
         `UPDATE players SET first_name = ?, last_name = ?, name_marathi = ?, gender = ?, date_of_birth = ?,
-           age_group_id = ? WHERE id = ?`,
-        [p.first_name, p.last_name, p.name_marathi, p.gender, p.date_of_birth, p.age_group.id, p.id]
+           age_group_id = ?, in_pyramid = ? WHERE id = ?`,
+        [p.first_name, p.last_name, p.name_marathi, p.gender, p.date_of_birth, p.age_group.id, p.in_pyramid, p.id]
       );
     } else {
       await insertPlayer(conn, reg.team_id, p);

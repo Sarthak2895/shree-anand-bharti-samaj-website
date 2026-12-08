@@ -17,7 +17,7 @@ const ScoringBoard = () => {
     queryFn: async () => (await api.get(`/admin/competitions/${id}`)).data.data
   })
 
-  const { data: board, isLoading } = useQuery({
+  const { data: board, isLoading, isError } = useQuery({
     queryKey: ['scoring-board', id],
     queryFn: async () => (await api.get(`/admin/competitions/${id}/scoring-board`)).data.data
   })
@@ -59,7 +59,9 @@ const ScoringBoard = () => {
         </Link>
       </div>
 
-      {!board?.length ? (
+      {isError ? (
+        <div className="card text-center py-12 text-red-600">Could not load the score sheets. Please refresh the page.</div>
+      ) : !board?.length ? (
         <div className="card text-center py-12 text-gray-500">This competition has no age groups yet.</div>
       ) : (
         <>
